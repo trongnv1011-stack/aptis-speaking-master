@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="APTIS Speaking" />
+  <title>APTIS Speaking B2 Master — 10 Bộ Đề &amp; Phòng Thi TestReach</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- STUDY INTERFACE (PRESERVES EXISTING APP STYLE + 4-STEP MASTERY FLOW)   -->
+  <!-- ====================================================================== -->
+  <div id="studyApp">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">SPK</span>
+          <div>
+            <h1>APTIS Speaking B2 Master</h1>
+            <p>10 Bộ đề dự đoán (có ảnh) • Lộ trình 4 Bước • Phòng thi chuẩn TestReach</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="mic-pill" id="topMicStatus" title="Trạng thái Micro">🎙️ Mic: Chưa bật</div>
+          <button class="btn btn-outline btn-sm" id="topEnableMicBtn" title="Cấp quyền Micro 1 lần duy nhất">🎙️ Mở Mic</button>
+          <button class="btn btn-outline btn-sm" id="topVocabBtn" title="Mở Sổ Từ Vựng &amp; Ôn Tập">📚 Sổ từ (<span id="topVocabCount">0</span>)</button>
+          <button class="btn btn-outline btn-sm" id="topBackupBtn" title="Sao lưu &amp; Chuyển máy">⚙️ Sao lưu</button>
+          <button class="btn btn-testreach btn-sm" id="topExamLaunchBtn" title="Vào giao diện phòng thi chuẩn TestReach">🏛️ Phòng Thi</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav" aria-label="Điều hướng chính">
+        <button class="nav-tab active" data-tab="overview">🎯 Tổng quan &amp; Template</button>
+        <button class="nav-tab" data-tab="part1">Part 1 · 10 đề</button>
+        <button class="nav-tab" data-tab="part2">Part 2 · 10 đề</button>
+        <button class="nav-tab" data-tab="part3">Part 3 · 10 đề</button>
+        <button class="nav-tab" data-tab="part4">Part 4 · 10 đề</button>
+        <button class="nav-tab" data-tab="vocab">📚 Sổ Từ Vựng</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- ==================== TAB 1: OVERVIEW & 4 TEMPLATES ==================== -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="hero-grid">
+          <div class="card hero-card">
+            <div class="hero-kicker">Lộ trình thuần thục từng Part · Mobile-First PWA</div>
+            <h2>Chiến thuật Speaking B2 — Học 4 Template, làm chủ 10 đề thật</h2>
+            <p class="muted">
+              Học sâu từng Part theo quy trình <strong>4 Bước (Thi thật TestReach → Soát lại → Cây ý &amp; Dịch → Shadowing)</strong> kết hợp <strong>Học thuộc lòng 10 Đề</strong> và <strong>Sổ Từ Vựng</strong>. Đặc biệt <strong>Part 4 chiếm 50% tổng điểm</strong>!
+            </p>
+            <div class="stat-row">
+              <div class="stat-box"><div class="stat-num" id="ovDoneCount">0/40</div><div class="stat-label">Phần đã thi</div></div>
+              <div class="stat-box"><div class="stat-num" id="ovMasterCount">0/40</div><div class="stat-label">Đã thuộc lòng</div></div>
+              <div class="stat-box"><div class="stat-num" id="ovVocabSaved">0</div><div class="stat-label">Từ đã lưu</div></div>
+              <div class="stat-box"><div class="stat-num">12p</div><div class="stat-label">Phòng thi thật</div></div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-testreach" id="btnLaunchFullExam">🏛️ Vào Phòng Thi Thật (TestReach — Full 4 Parts)</button>
+              <button class="btn btn-primary" id="btnStartPart1">🎙️ Bắt đầu luyện Part 1</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-flex">
+              <h3>📋 10 Bộ Đề Dự Đoán (Bấm để luyện hoặc thi thử)</h3>
+              <span class="progress-pill" id="globalProgressPill">Tiến độ: 0 / 40 phần</span>
+            </div>
+            <div class="test-map-grid" id="overviewTestMap"></div>
+          </div>
+        </div>
+
+        <!-- 4 Golden Templates -->
+        <div class="card section-gap">
+          <div class="card-head-flex">
+            <div>
+              <h3>🧩 4 Template Vàng Chuẩn Buổi Tổng Ôn</h3>
+              <p class="muted" style="margin-bottom:0">Bấm 🔊 để nghe đọc mẫu từng khung câu và tập nhại theo đến khi bật ra thành phản xạ tự nhiên.</p>
+            </div>
+          </div>
+          <div class="templates-grid" id="templatesGrid"></div>
+        </div>
+
+        <!-- 6 Speaking Principles -->
+        <div class="card section-gap">
+          <h3>🚨 6 Nguyên Tắc Nói &amp; Phát Âm "Cấm Sai" (Target B2)</h3>
+          <div class="tips-grid" id="speakingTipsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PART MASTERY (SHARED FOR PART 1–4) ==================== -->
+      <section class="tab-panel" id="tab-part">
+        <!-- Gentle Non-Blocking Reminder Banner -->
+        <div class="soft-tip-banner hidden" id="partGateTip">
+          <span>💡 <strong>Mẹo lộ trình:</strong> Bạn chưa hoàn thành hết 10 đề ở <strong>Part 1</strong>. Nên thuần thục Part 1 trước để lấy đà phản xạ 30s, nhưng bạn vẫn có thể tự do luyện Part này ngay!</span>
+          <button class="btn-mini" id="dismissGateTipBtn">Đã hiểu</button>
+        </div>
+
+        <!-- Part Header & Mastery Progress + 2 Mode Switch -->
+        <div class="card part-hero-card">
+          <div class="part-hero-top">
+            <div>
+              <h2 id="partMainTitle">Part 1 — Trả lời 3 câu hỏi cá nhân</h2>
+              <div class="part-meta-line" id="partMetaLine">Đã thi 0/10 đề · Đã thuộc lòng 0/10 bộ câu hỏi</div>
+            </div>
+            <div class="mode-switch" id="partModeSwitch" role="tablist">
+              <button class="mode-btn active" data-mode="practice4">📝 Luyện 10 Đề (4 Bước)</button>
+              <button class="mode-btn" data-mode="drill">🔥 Học thuộc lòng 10 Đề</button>
+            </div>
+          </div>
+          <div class="mastery-bar-track" aria-label="Tiến độ thuần thục Part">
+            <div class="mastery-bar-fill" id="partProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 1: 4-STEP REAL LEARNING ==================== -->
+        <div id="modePractice4">
+          <!-- Test Pills Selector Card -->
+          <div class="card section-gap">
+            <div class="card-head-flex">
+              <div>
+                <strong id="activeTestTitle">Đề 1 — Cooking, Outdoor Exercise &amp; Teamwork</strong>
+                <div class="muted" style="margin:2px 0 0;font-size:12.5px" id="activeTestSubInfo">3 câu hỏi • 30 giây / câu</div>
+              </div>
+              <div class="selector-actions">
+                <button class="btn btn-outline btn-sm" id="viewFullImgBtn">🖼️ Ảnh đề gốc</button>
+                <button class="btn btn-testreach btn-sm" id="btnLaunchTestFull">🏛️ Thi Full Đề này</button>
+                <button class="btn btn-danger-soft btn-sm" id="resetCurrentTestPartBtn">↺ Làm lại Đề 1</button>
+              </div>
+            </div>
+            <div class="test-pills-row" id="testPillsRow"></div>
+
+            <!-- 4-Step Tabs -->
+            <div class="step-tabs" id="stepTabs" role="tablist">
+              <button class="step-tab active" data-step="1">
+                <span class="step-num">B1</span>
+                <span class="step-lbl">Thi thật<small>TestReach</small></span>
+              </button>
+              <button class="step-tab" data-step="2">
+                <span class="step-num">B2</span>
+                <span class="step-lbl">Soát lại<small>Sửa &amp; Chấm</small></span>
+              </button>
+              <button class="step-tab" data-step="3">
+                <span class="step-num">B3</span>
+                <span class="step-lbl">Cây ý &amp; Dịch<small>Nạp từ vựng</small></span>
+              </button>
+              <button class="step-tab" data-step="4">
+                <span class="step-num">B4</span>
+                <span class="step-lbl">Shadowing<small>Ôn phản xạ</small></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 1: EXAM MODE (TESTREACH + QUICK INLINE) -->
+          <div class="step-panel active" id="stepPanel-1">
+            <div class="card section-gap exam-launch-card">
+              <div class="exam-launch-grid">
+                <div>
+                  <div class="tr-badge-pill">🇬🇧 British Council · TestReach UI</div>
+                  <h3 id="step1ExamHeading">Vào Phòng Thi Thật — Part 1 (Đề 1)</h3>
+                  <p class="muted" id="step1ExamDesc">
+                    Mô phỏng chính xác phòng thi máy tính TestReach: đọc đề tự động bằng giọng giám khảo, tiếng bíp báo giờ, đồng hồ tròn <code>#23085a</code>, sóng âm trực tiếp cảnh báo <em>"Audio input too low"</em> và lưu bản thu tự động cho từng câu!
+                  </p>
+                  <div class="exam-rules-chips" id="step1RuleChips"></div>
+                  <div class="exam-mode-options">
+                    <label class="radio-chip">
+                      <input type="radio" name="step1StrictMode" value="strict" checked />
+                      <span>🎯 Chuẩn TestReach 100% (Tự chạy, khóa nút Finish 10s đầu)</span>
+                    </label>
+                    <label class="radio-chip">
+                      <input type="radio" name="step1StrictMode" value="flexible" />
+                      <span>⚡ Luyện linh hoạt (Cho phép bỏ qua đọc đề &amp; Finish sớm)</span>
+                    </label>
+                  </div>
+                  <div class="action-row" style="margin-top:14px">
+                    <button class="btn btn-testreach btn-lg" id="btnEnterTestReachPart">🏛️ Bắt đầu Thi Part này (Giao diện TestReach)</button>
+                    <button class="btn btn-outline" id="btnEnterTestReachFullFromStep1">📋 Thi Full 4 Parts (12 phút)</button>
+                  </div>
+                </div>
+                <div class="exam-status-side" id="step1StatusSide"></div>
+              </div>
+            </div>
+
+            <!-- Quick Inline Recorder (Preserved from Original Speaking App for Fast Drills) -->
+            <div class="card section-gap runner-card">
+              <div class="runner-top">
+                <div>
+                  <span class="phase-badge" id="runnerPhaseBadge">Luyện nhanh tại chỗ</span>
+                  <span class="time-info" id="runnerTimeInfo">Chuẩn bị: 5s • Nói: 30s</span>
+                </div>
+                <div class="runner-timer-big" id="runnerTimerBig">00:30</div>
+              </div>
+
+              <div class="quick-q-switcher" id="inlineQSwitcher"></div>
+
+              <!-- Preview Picture for Part 2 / 3 in Inline Exam Mode -->
+              <div class="picture-stage hidden" id="step1PictureStage">
+                <img id="step1PictureImg" src="" alt="Hình đề thi APTIS Speaking" />
+                <div class="picture-caption" id="step1PictureCaption"></div>
+              </div>
+
+              <div class="exam-prompt-box" id="step1PromptBox"></div>
+
+              <div class="runner-controls">
+                <button class="btn btn-primary" id="startRunnerBtn">▶ Bắt đầu đếm ngược &amp; Thu âm</button>
+                <button class="btn btn-outline hidden" id="skipPrepBtn">⏭️ Nói luôn</button>
+                <button class="btn btn-danger hidden" id="stopRecBtn">⏹️ Dừng &amp; Lưu bản thu</button>
+                <button class="btn btn-secondary" id="resetRunnerBtn">↺ Đặt lại</button>
+                <button class="btn btn-outline btn-sm" id="step1ReadQBtn">🔊 Nghe giám khảo đọc</button>
+                <label class="stt-toggle" title="Tự động chuyển giọng nói thành chữ để chấm điểm B2">
+                  <input type="checkbox" id="autoSttToggle" checked />
+                  <span>Ghi lời nói (STT)</span>
+                </label>
+              </div>
+
+              <div class="runner-hint">
+                💡 Không hiện bài mẫu &amp; dịch nghĩa ở <strong>B1</strong> để luyện phản xạ thi thật. Thu xong hãy chuyển sang <strong>B2 · Soát lại</strong> để nghe lại bản thu và sửa lỗi!
+              </div>
+
+              <div class="audio-playback-box hidden" id="inlineAudioBox">
+                <div class="audio-head">
+                  <strong>🎧 Bản thu gần nhất của câu đang chọn:</strong>
+                  <div style="display:flex;gap:6px">
+                    <a id="inlineDownloadLink" class="btn-mini" download="aptis_speaking.webm">⬇️ Tải .webm</a>
+                    <button class="btn-mini" id="inlineDeleteAudioBtn">🗑️ Xóa</button>
+                  </div>
+                </div>
+                <audio id="inlineAudioPlayer" controls></audio>
+              </div>
+
+              <div class="step1-footer-bar">
+                <span class="muted" id="step1RecSummary" style="margin:0;font-size:13px">Chưa có bản thu cho phần này.</span>
+                <button class="btn btn-success btn-sm" id="btnFinishStep1ToStep2">✅ Nộp B1 → Sang B2 Soát lại</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: REVIEW & RETRY (NEVER SPOILS SAMPLE ANSWERS!) -->
+          <div class="step-panel" id="stepPanel-2">
+            <div class="card section-gap">
+              <div class="card-head-flex">
+                <div>
+                  <h3>🔍 B2 · Soát lại &amp; Nói lại lần 2 (Chưa mở bài mẫu)</h3>
+                  <p class="muted" style="margin-bottom:0">
+                    Nghe lại từng bản thu, kiểm tra độ dài, từ nối và bẫy ngữ pháp. Các câu còn ngắn hoặc có lỗi được tô <strong>màu hổ phách</strong> để bạn tự chỉnh và thu lại lần 2 trước khi xem bài mẫu ở B3!
+                  </p>
+                </div>
+                <button class="btn btn-testreach btn-sm" id="step2RetryTestReachBtn">🏛️ Thi lại Part này (Lần 2)</button>
+              </div>
+
+              <div class="score-compare-strip" id="step2ScoreCompare"></div>
+              <div class="review-q-list" id="step2ReviewList"></div>
+
+              <div class="action-row" style="margin-top:16px;justify-content:space-between;align-items:center">
+                <button class="btn btn-secondary btn-sm" id="btnBackStep1">← Quay lại B1</button>
+                <button class="btn btn-primary" id="btnGoStep3">Tiếp sang B3 · Xem Cây ý tưởng, Dịch &amp; Nạp từ →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: DEEP STUDY (IDEA TREE + PRON TIPS + HIDDEN VI + VOCAB + SAMPLE) -->
+          <div class="step-panel" id="stepPanel-3">
+            <!-- Top Deep Study Controls -->
+            <div class="card section-gap">
+              <div class="card-head-flex">
+                <div>
+                  <h3 id="step3PartHeading">Part 1 — Phân tích sâu &amp; Nạp từ</h3>
+                  <p class="muted" style="margin-bottom:0">Hãy tự dịch câu hỏi &amp; bài mẫu trong đầu trước, rồi bấm nút bật bản dịch tiếng Việt để kiểm tra!</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-outline btn-sm" id="toggleViAllBtn">👁️ Hiện bản dịch tiếng Việt</button>
+                  <button class="btn btn-success btn-sm" id="markMasteredBtn">☆ Đánh dấu đã thuộc lòng</button>
+                </div>
+              </div>
+
+              <!-- Dynamic Image Container (Visible for Part 2 & Part 3) -->
+              <div class="picture-stage hidden" id="step3PictureStage" style="margin-top:12px">
+                <img id="step3PictureImg" src="" alt="Hình đề thi APTIS Speaking" />
+                <div class="picture-caption" id="step3PictureCaption"></div>
+              </div>
+
+              <!-- Memory Tip & Trap -->
+              <div class="tip-trap-box" id="step3TipBox"></div>
+
+              <!-- Questions + Hidden VI -->
+              <div class="card-head-flex" style="margin-top:14px">
+                <h4>📋 Câu hỏi đề thi</h4>
+                <button class="btn-mini" id="step3ReadQuestionsBtn">🔊 Đọc tất cả câu hỏi</button>
+              </div>
+              <ul class="question-list" id="step3QuestionList"></ul>
+
+              <!-- Quick Template Reminder -->
+              <div class="quick-tpl-box">
+                <div class="quick-tpl-title">🧩 Nhắc nhanh Template cho phần này:</div>
+                <pre id="step3TemplatePre"></pre>
+              </div>
+            </div>
+
+            <!-- Idea Tree + Pronunciation Tips -->
+            <div class="two-col-grid section-gap">
+              <div class="card">
+                <div class="card-head-flex">
+                  <h3>🌳 Cây Ý Tưởng (Ghi Nhớ Nhanh)</h3>
+                  <div class="tree-mode-btns" id="treeModeBtns">
+                    <button class="btn-mini active" data-mode="full">Đầy đủ</button>
+                    <button class="btn-mini" data-mode="keywords">Từ khóa</button>
+                    <button class="btn-mini" data-mode="recall">Ẩn để tự nhớ</button>
+                  </div>
+                </div>
+                <div id="ideaTreeWrap" class="idea-tree"></div>
+              </div>
+
+              <div class="card">
+                <h3>🗣️ Mẹo Phát Âm Chuẩn (Bấm 🔊 để nghe)</h3>
+                <p class="muted">Luyện đọc đúng 3 từ khóa dễ phát âm sai của phần này:</p>
+                <div id="pronTipsWrap" class="pron-list"></div>
+              </div>
+            </div>
+
+            <!-- Must-Know Vocabulary Bank (Save to Hub!) -->
+            <div class="card section-gap">
+              <div class="card-head-flex">
+                <div>
+                  <h3>📌 Từ vựng &amp; Cụm từ B2 phải nhớ (Bấm + Lưu vào Sổ Từ Vựng)</h3>
+                  <p class="muted" style="margin-bottom:0">Lưu các cụm ăn điểm để luyện Flashcard và Trắc nghiệm 4 đáp án ở mọi lúc.</p>
+                </div>
+                <button class="btn-mini" id="saveAllPartVocabBtn">+ Lưu toàn bộ cụm này</button>
+              </div>
+              <div class="vocab-chip-grid" id="step3VocabGrid"></div>
+            </div>
+
+            <!-- Bilingual Sample Answer (VI Hidden by Default!) -->
+            <div class="card section-gap">
+              <div class="card-head-flex">
+                <h3>📖 Bài Nói Mẫu Chuẩn B2</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn-mini" id="toggleSampleViBtn">👁️ Hiện bản dịch bài mẫu</button>
+                  <button class="btn-mini" id="playSampleNormalBtn">🔊 Nghe chuẩn (1.0x)</button>
+                  <button class="btn-mini" id="playSampleSlowBtn">🐢 Nghe chậm (0.78x)</button>
+                  <button class="btn-mini" id="stopTtsBtn">⏹️ Dừng</button>
+                </div>
+              </div>
+              <div class="sample-bilingual" id="sampleContentWrap">
+                <div class="sample-col">
+                  <h4>🇬🇧 English Sample (B2)</h4>
+                  <div id="sampleEnText" class="sample-text"></div>
+                </div>
+                <div class="sample-col sample-vi-col hidden" id="sampleViCol">
+                  <h4>🇻🇳 Dịch nghĩa gợi ý</h4>
+                  <div id="sampleViText" class="sample-text muted-vi"></div>
+                </div>
+              </div>
+
+              <div class="action-row" style="margin-top:16px;justify-content:space-between">
+                <button class="btn btn-secondary btn-sm" id="btnBackStep2">← Quay lại B2</button>
+                <button class="btn btn-primary" id="btnGoStep4">Tiếp sang B4 · Luyện Phản Xạ &amp; Shadowing →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: SHADOWING & SPEAKING REFLEX STUDIO -->
+          <div class="step-panel" id="stepPanel-4">
+            <div class="card section-gap shadowing-card">
+              <div class="card-head-flex">
+                <div>
+                  <h3>🎧 B4 · Ôn Phản Xạ &amp; Shadowing (Nhại giọng B2)</h3>
+                  <p class="muted" style="margin-bottom:0">Nghe từng đoạn bài mẫu, nhại theo tốc độ chuẩn rồi bật chế độ <strong>Ẩn chữ tiếng Anh</strong> để tự bật phản xạ!</p>
+                </div>
+                <div class="shadow-scope-pills" id="shadowScopePills">
+                  <button class="btn-mini active" data-scope="current">Đề hiện tại</button>
+                  <button class="btn-mini" data-scope="all10">📻 Podcast cả 10 Đề (Part này)</button>
+                </div>
+              </div>
+
+              <div class="shadow-stage">
+                <div class="shadow-meta-bar">
+                  <span class="shadow-badge" id="shadowSegBadge">Đề 1 · Đoạn 1/3</span>
+                  <div class="shadow-toggles">
+                    <button class="btn-mini active" id="shadowToggleEnBtn">🇬🇧 Hiện EN</button>
+                    <button class="btn-mini" id="shadowToggleViBtn">🇻🇳 Ẩn VI</button>
+                    <button class="btn-mini" id="shadowLoopBtn">🔁 Lặp 1 đoạn: Tắt</button>
+                    <button class="btn-mini active" id="shadowAutoNextBtn">⏭ Tự chuyển: Bật</button>
+                  </div>
+                </div>
+
+                <div class="shadow-question-ref" id="shadowQuestionRef"></div>
+                <div class="shadow-en-box" id="shadowEnBox"></div>
+                <div class="shadow-vi-box hidden" id="shadowViBox"></div>
+
+                <div class="shadow-controls">
+                  <button class="btn btn-secondary btn-sm" id="shadowPrevBtn">⏮ Trước</button>
+                  <button class="btn btn-primary" id="shadowPlayBtn">▶ Nghe &amp; Nhại theo</button>
+                  <button class="btn btn-secondary btn-sm" id="shadowNextBtn">⏭ Tiếp</button>
+                  <div class="speed-pills" id="shadowSpeedPills">
+                    <button class="btn-mini" data-rate="0.75">0.75x</button>
+                    <button class="btn-mini" data-rate="0.9">0.9x</button>
+                    <button class="btn-mini active" data-rate="1.0">1.0x</button>
+                    <button class="btn-mini" data-rate="1.15">1.15x</button>
+                  </div>
+                </div>
+
+                <!-- Quick Shadowing Self-Record -->
+                <div class="shadow-mic-bar">
+                  <button class="btn btn-outline btn-sm" id="shadowRecBtn">🎙️ Ghi âm nhại đoạn này</button>
+                  <span class="muted" id="shadowRecStatus" style="margin:0;font-size:13px">Bấm để thu nhanh 1 đoạn rồi nghe lại ngay để so sánh ngữ điệu.</span>
+                  <audio id="shadowRecAudio" class="hidden" controls style="height:34px;max-width:260px"></audio>
+                </div>
+              </div>
+
+              <div class="action-row" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" id="btnBackStep3">← Quay lại B3</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-success btn-sm" id="step4MarkMasterBtn">★ Đánh dấu đã thuộc Đề này</button>
+                  <button class="btn btn-primary btn-sm" id="step4NextTestBtn">Sang Đề tiếp theo →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 2: MASTERY DRILL (HỌC THUỘC LÒNG 10 ĐỀ) ==================== -->
+        <div id="modeDrill" class="hidden">
+          <div class="card section-gap">
+            <div class="drill-subtabs" id="drillSubTabs">
+              <button class="drill-tab active" data-drill="cards">🧠 Thẻ Mẹo, Ý tưởng &amp; Bẫy (10 Đề)</button>
+              <button class="drill-tab" data-drill="flashcards">🃏 Flashcard Từ vựng &amp; IPA</button>
+              <button class="drill-tab" data-drill="mixquiz">🎲 Thi trộn 10 Đề (Anti-Rote)</button>
+            </div>
+
+            <!-- DRILL 1: MEMORY & TRAP CARDS -->
+            <div class="drill-panel active" id="drillPanel-cards">
+              <div class="drill-filter-row">
+                <div class="filter-pills" id="drillCardFilterPills">
+                  <button class="btn-mini active" data-filter="all">Tất cả (10)</button>
+                  <button class="btn-mini" data-filter="unmastered">Chưa thuộc</button>
+                  <button class="btn-mini" data-filter="mastered">Đã thuộc</button>
+                </div>
+                <select id="drillTestFilterSelect" class="select-input select-sm"></select>
+              </div>
+              <div class="drill-cards-grid" id="drillCardsGrid"></div>
+            </div>
+
+            <!-- DRILL 2: PART VOCAB & IPA FLASHCARDS -->
+            <div class="drill-panel" id="drillPanel-flashcards">
+              <div class="drill-filter-row">
+                <div class="filter-pills" id="partFcFilterPills">
+                  <button class="btn-mini active" data-filter="unmastered">Chưa thuộc</button>
+                  <button class="btn-mini" data-filter="all">Tất cả</button>
+                  <button class="btn-mini" data-filter="saved">Đã lưu vào sổ</button>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="wc-pill" id="partFcCounter">0 / 0</span>
+                  <button class="btn-mini" id="partFcShuffleBtn">🔀 Trộn thẻ</button>
+                </div>
+              </div>
+
+              <div class="fc-stage" id="partFcStage">
+                <div class="flashcard" id="partFcCard" tabindex="0" role="button" aria-label="Bấm để lật thẻ">
+                  <div class="fc-face fc-front">
+                    <div class="fc-tag" id="partFcTag">Part 1 · Đề 1</div>
+                    <div class="fc-word" id="partFcWord">—</div>
+                    <div class="fc-ipa" id="partFcIpa"></div>
+                    <div class="fc-hint">👆 Bấm vào thẻ để lật xem nghĩa tiếng Việt</div>
+                  </div>
+                  <div class="fc-face fc-back">
+                    <div class="fc-tag">Nghĩa tiếng Việt</div>
+                    <div class="fc-meaning" id="partFcMeaning">—</div>
+                    <div class="fc-sub" id="partFcBackWord"></div>
+                  </div>
+                </div>
+                <div class="fc-actions">
+                  <button class="btn btn-outline btn-sm" id="partFcSpeakBtn">🔊 Nghe đọc (en-GB)</button>
+                  <button class="btn btn-outline btn-sm" id="partFcSaveBtn">+ Lưu vào sổ</button>
+                  <button class="btn btn-warning-soft btn-sm" id="partFcAgainBtn">🔁 Chưa thuộc</button>
+                  <button class="btn btn-success btn-sm" id="partFcKnowBtn">✓ Đã thuộc</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- DRILL 3: ANTI-ROTE MIXED QUIZ (10 TESTS RANDOM) -->
+            <div class="drill-panel" id="drillPanel-mixquiz">
+              <div class="mix-top-bar">
+                <div>
+                  <strong>🎲 Kiểm tra phản xạ ngẫu nhiên xuyên suốt 10 Đề (Chống học vẹt vị trí)</strong>
+                  <div class="muted" style="margin:2px 0 0;font-size:13px">Hệ thống bốc ngẫu nhiên câu hỏi &amp; ảnh từ 10 đề để bạn bật phản xạ nói trong đúng thời gian thi thật.</div>
+                </div>
+                <span class="progress-pill" id="mixStatsPill">Đã phản xạ: 0 câu</span>
+              </div>
+
+              <div class="mix-card" id="mixCard">
+                <div class="mix-card-head">
+                  <span class="phase-badge" id="mixSourceBadge">Đề ? · Part ?</span>
+                  <div class="mix-timer-pill" id="mixTimerPill">00:30</div>
+                </div>
+                <div class="picture-stage hidden" id="mixPictureStage">
+                  <img id="mixPictureImg" src="" alt="Hình thi trộn" />
+                </div>
+                <div class="mix-prompt" id="mixPromptText"></div>
+
+                <div class="action-row" style="margin-top:12px">
+                  <button class="btn btn-primary btn-sm" id="mixStartTimerBtn">▶ Bấm giờ &amp; Nói ngay</button>
+                  <button class="btn btn-danger btn-sm hidden" id="mixStopTimerBtn">⏹️ Dừng</button>
+                  <button class="btn btn-outline btn-sm" id="mixReadBtn">🔊 Nghe câu hỏi</button>
+                  <button class="btn btn-testreach btn-sm" id="mixOpenTestReachBtn">🏛️ Mở trong TestReach</button>
+                  <button class="btn btn-secondary btn-sm" id="mixRevealBtn">👁️ Hiện Cây ý &amp; Bài mẫu</button>
+                  <button class="btn btn-success btn-sm" id="mixNextBtn">🎲 Bốc câu ngẫu nhiên khác</button>
+                </div>
+
+                <div class="mix-reveal-box hidden" id="mixRevealBox">
+                  <div class="tip-trap-box" id="mixTipBox" style="margin-bottom:10px"></div>
+                  <div class="idea-tree" id="mixTreeBox"></div>
+                  <div class="sample-col" style="margin-top:10px">
+                    <div class="card-head-flex">
+                      <h4>📖 Bài mẫu tham khảo</h4>
+                      <button class="btn-mini" id="mixSpeakSampleBtn">🔊 Nghe mẫu</button>
+                    </div>
+                    <div id="mixSampleText" class="sample-text"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: FULL VOCABULARY HUB ==================== -->
+      <section class="tab-panel" id="tab-vocab">
+        <div class="card">
+          <div class="card-head-flex">
+            <div>
+              <h2>📚 Sổ Từ Vựng &amp; Ôn Tập (Speaking B2)</h2>
+              <p class="muted" style="margin-bottom:0">Lưu các từ khóa, collocation và idiom đắt giá từ cả 4 Part — luyện phát âm en-GB, Flashcard và Trắc nghiệm 4 đáp án.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" id="vocabQuickSeedBtn">✨ Nạp 15 cụm B2 cốt lõi</button>
+              <button class="btn btn-outline btn-sm" id="vocabCopyListBtn">📋 Copy danh sách</button>
+            </div>
+          </div>
+
+          <div class="vocab-stats-row">
+            <div class="stat-box"><div class="stat-num" id="vhTotal">0</div><div class="stat-label">Từ đã lưu</div></div>
+            <div class="stat-box"><div class="stat-num" id="vhLearning">0</div><div class="stat-label">Cần ôn</div></div>
+            <div class="stat-box"><div class="stat-num" id="vhMastered">0</div><div class="stat-label">Đã thuộc</div></div>
+          </div>
+
+          <!-- Add Custom Word Form -->
+          <form class="add-vocab-form" id="addVocabForm">
+            <input type="text" id="newVocabWord" class="text-input" placeholder="Từ / cụm tiếng Anh (vd: let my hair down)" required />
+            <input type="text" id="newVocabIpa" class="text-input" placeholder="IPA (tuỳ chọn, vd: /ˈkʌmf.tə.bəl/)" />
+            <input type="text" id="newVocabMeaning" class="text-input" placeholder="Nghĩa tiếng Việt (vd: thư giãn, xả stress)" required />
+            <button type="submit" class="btn btn-primary btn-sm">➕ Thêm từ</button>
+          </form>
+
+          <!-- 3 Review Modes -->
+          <div class="drill-subtabs" id="vocabModeTabs" style="margin-top:16px">
+            <button class="drill-tab active" data-vmode="list">📋 Tổng hợp</button>
+            <button class="drill-tab" data-vmode="fc">🃏 Flashcard lật thẻ</button>
+            <button class="drill-tab" data-vmode="quiz">⚡ Trắc nghiệm nhanh (4 đáp án)</button>
+          </div>
+
+          <!-- VOCAB MODE 1: LIST -->
+          <div class="vocab-panel active" id="vocabPanel-list">
+            <div class="drill-filter-row">
+              <input type="search" id="vocabSearchInput" class="text-input" placeholder="🔍 Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." style="max-width:340px" />
+              <div class="filter-pills" id="vocabListFilterPills">
+                <button class="btn-mini active" data-vfilter="all">Tất cả</button>
+                <button class="btn-mini" data-vfilter="learning">Cần ôn</button>
+                <button class="btn-mini" data-vfilter="mastered">Đã thuộc</button>
+              </div>
+            </div>
+            <div id="vocabListWrap" class="vocab-list-wrap"></div>
+          </div>
+
+          <!-- VOCAB MODE 2: FLASHCARD -->
+          <div class="vocab-panel" id="vocabPanel-fc">
+            <div class="drill-filter-row">
+              <div class="filter-pills" id="vhFcFilterPills">
+                <button class="btn-mini active" data-filter="learning">Cần ôn</button>
+                <button class="btn-mini" data-filter="all">Tất cả</button>
+                <button class="btn-mini" data-filter="mastered">Đã thuộc</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="wc-pill" id="vhFcCounter">0 / 0</span>
+                <button class="btn-mini" id="vhFcShuffleBtn">🔀 Trộn thẻ</button>
+              </div>
+            </div>
+            <div class="fc-stage" id="vhFcStage">
+              <div class="flashcard" id="vhFcCard" tabindex="0" role="button">
+                <div class="fc-face fc-front">
+                  <div class="fc-tag" id="vhFcTag">Sổ Từ Vựng</div>
+                  <div class="fc-word" id="vhFcWord">—</div>
+                  <div class="fc-ipa" id="vhFcIpa"></div>
+                  <div class="fc-hint">👆 Chạm để lật xem nghĩa tiếng Việt</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div class="fc-tag">Nghĩa tiếng Việt</div>
+                  <div class="fc-meaning" id="vhFcMeaning">—</div>
+                  <div class="fc-sub" id="vhFcBackWord"></div>
+                </div>
+              </div>
+              <div class="fc-actions">
+                <button class="btn btn-outline btn-sm" id="vhFcSpeakBtn">🔊 Nghe đọc (en-GB)</button>
+                <button class="btn btn-warning-soft btn-sm" id="vhFcAgainBtn">🔁 Chưa thuộc</button>
+                <button class="btn btn-success btn-sm" id="vhFcKnowBtn">✓ Đã thuộc</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VOCAB MODE 3: 4-OPTION QUIZ -->
+          <div class="vocab-panel" id="vocabPanel-quiz">
+            <div class="drill-filter-row">
+              <span class="progress-pill" id="vhQuizScorePill">Đúng: 0 / 0 · Chuỗi: 0 🔥</span>
+              <button class="btn-mini" id="vhQuizRestartBtn">↺ Tạo lượt mới</button>
+            </div>
+            <div class="vquiz-box" id="vhQuizBox">
+              <div class="vquiz-word-row">
+                <div>
+                  <div class="vquiz-word" id="vhQuizWord">—</div>
+                  <div class="fc-ipa" id="vhQuizIpa"></div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="vhQuizSpeakBtn">🔊 Nghe phát âm</button>
+              </div>
+              <div class="vquiz-options" id="vhQuizOptions"></div>
+              <div class="vquiz-feedback hidden" id="vhQuizFeedback"></div>
+              <div class="action-row" style="margin-top:12px;justify-content:flex-end">
+                <button class="btn btn-primary btn-sm hidden" id="vhQuizNextBtn">Câu tiếp theo →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom-Right Study Timer -->
+    <div class="floating-timer hidden" id="floatingTimer">
+      <div class="ft-top">
+        <span id="ftPhase">Sẵn sàng</span>
+        <strong id="ftClock">00:30</strong>
+      </div>
+      <div class="ft-actions">
+        <button class="btn-mini" id="ftActionBtn">▶ Bắt đầu</button>
+        <button class="btn-mini" id="ftResetBtn">↺</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      APTIS Speaking B2 Master • Lưu bản thu tự động bằng IndexedDB • Giao diện thi thật chuẩn British Council TestReach
+    </footer>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODALS (LIGHTBOX + BACKUP/SYNC)                                        -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop hidden" id="imgModal">
+    <div class="modal-content">
+      <div class="modal-head">
+        <strong id="imgModalTitle">Ảnh đề thi gốc</strong>
+        <button class="btn-mini" id="closeImgModalBtn">✖ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <img id="fullTestImg" src="" alt="Full test image" />
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="backupModal">
+    <div class="modal-content" style="max-width:560px">
+      <div class="modal-head">
+        <strong>⚙️ Sao lưu &amp; Chuyển máy (Không cần đăng nhập)</strong>
+        <button class="btn-mini" id="closeBackupModalBtn">✖ Đóng</button>
+      </div>
+      <div class="modal-body" style="text-align:left">
+        <p class="muted">
+          Toàn bộ tiến độ luyện tập, điểm số, bản chép lời và Sổ Từ Vựng được lưu tự động trong máy. Dùng mã bên dưới để chuyển nhanh sang điện thoại/PC qua Zalo hoặc Ghi chú trong 5 giây!
+        </p>
+
+        <div class="backup-section">
+          <h4>1. Chuyển nhanh bằng Mã sao lưu (Copy &amp; Dán)</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn btn-primary btn-sm" id="btnCopyBackupCode">📋 Copy mã sao lưu</button>
+            <button class="btn btn-outline btn-sm" id="btnExportJson">📤 Tải file .json</button>
+            <label class="btn btn-outline btn-sm" style="margin:0">
+              📥 Nhập file .json
+              <input type="file" id="inputImportJson" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <textarea id="backupCodeInput" class="writing-area" rows="3" placeholder="Dán mã sao lưu từ máy khác vào đây rồi bấm Khôi phục..."></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-success btn-sm" id="btnRestoreBackupCode">📥 Khôi phục từ mã</button>
+            <span id="backupMsg" style="font-size:12.5px;font-weight:600"></span>
+          </div>
+        </div>
+
+        <div class="backup-section" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+          <h4 style="color:var(--danger)">2. Xóa tiến độ làm lại từ đầu</h4>
+          <p class="muted" style="font-size:13px;margin-bottom:8px">Xóa toàn bộ điểm thi, bản ghi âm và trạng thái đã thuộc của 10 đề nhưng <strong>giữ nguyên Sổ Từ Vựng</strong> của bạn.</p>
+          <button class="btn btn-danger-soft btn-sm" id="btnResetAllProgressKeepVocab">↺ Xóa tiến độ làm lại từ đầu (giữ Sổ Từ Vựng)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- FULLSCREEN BRITISH COUNCIL TESTREACH SPEAKING EXAM ROOM                -->
+  <!-- Faithfully recreated from admin.testreach.com/web/candidate/#/exam/... -->
+  <!-- ====================================================================== -->
+  <div class="tr-overlay hidden" id="testreachOverlay" role="dialog" aria-modal="true" aria-label="Phòng thi APTIS Speaking chuẩn TestReach">
+    <!-- STAGE 0: ASSESSMENT PREVIEW -->
+    <div class="tr-stage hidden" id="trStagePreview">
+      <header class="tr-topbar">
+        <div class="tr-brand-left">
+          <span class="tr-bc-dots" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="tr-bc-text">BRITISH<br/>COUNCIL</span>
+          <span class="tr-aptis-wordmark">Aptis</span>
+        </div>
+        <div class="tr-brand-right">
+          <button class="tr-exit-pill" id="trPreviewExitBtn" title="Quay về giao diện ôn tập">✕ Thoát phòng thi</button>
+          <div class="tr-avatar-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="#161616"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.67 0-5.04-1.35-6.45-3.41.03-2.14 4.3-3.31 6.45-3.31s6.42 1.17 6.45 3.31C17.04 18.65 14.67 20 12 20z"/></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="#545454"><path d="M7 10l5 5 5-5z"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <div class="tr-preview-body">
+        <div class="tr-preview-inner">
+          <div class="tr-preview-sub">Aptis General Practice Test</div>
+          <h2 class="tr-preview-title" id="trPreviewTitle">Speaking Practice Test — Đề 1</h2>
+
+          <div class="tr-preview-meta">
+            <div class="tr-meta-label">Number of Questions</div>
+            <div class="tr-meta-val" id="trPreviewNumQ">4</div>
+          </div>
+
+          <div class="tr-preview-meta">
+            <div class="tr-meta-label">Assessment Description</div>
+            <div class="tr-meta-desc" id="trPreviewDesc">
+              Full Aptis Speaking exam simulation: Part 1 (3 × 30s), Part 2 (3 × 45s with 1 picture), Part 3 (3 × 45s with 2 pictures), and Part 4 (1 min preparation + 2 min continuous response).
+            </div>
+          </div>
+
+          <div class="tr-preview-config">
+            <div class="tr-cfg-row">
+              <label for="trPreviewTestSelect">Bộ đề thi:</label>
+              <select id="trPreviewTestSelect" class="tr-select"></select>
+            </div>
+            <div class="tr-cfg-row">
+              <label for="trPreviewScopeSelect">Phạm vi thi:</label>
+              <select id="trPreviewScopeSelect" class="tr-select">
+                <option value="full">Full Test (4 Parts · ~12 phút)</option>
+                <option value="part1">Chỉ Part 1 (3 câu × 30s)</option>
+                <option value="part2">Chỉ Part 2 (1 Ảnh · 3 câu × 45s)</option>
+                <option value="part3">Chỉ Part 3 (2 Ảnh · 3 câu × 45s)</option>
+                <option value="part4">Chỉ Part 4 (1p chuẩn bị + 2p nói)</option>
+              </select>
+            </div>
+            <div class="tr-cfg-row">
+              <label for="trPreviewModeSelect">Chế độ:</label>
+              <select id="trPreviewModeSelect" class="tr-select">
+                <option value="strict">Chuẩn TestReach 100% (Tự chạy, khóa Finish 10s đầu)</option>
+                <option value="flexible">Luyện linh hoạt (Cho phép Skip Prompt / Finish sớm)</option>
+              </select>
+            </div>
+            <div class="tr-mic-check-row">
+              <span id="trPreviewMicBadge" class="tr-mic-badge">🎙️ Mic: Chưa kiểm tra</span>
+              <button class="tr-btn-outline-sm" id="trPreviewCheckMicBtn" type="button">Kiểm tra Micro</button>
+            </div>
+          </div>
+
+          <button class="tr-btn-primary" id="trStartAssessmentBtn">Start Assessment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 1: LOADING SPLASH ("One moment please") -->
+    <div class="tr-stage tr-stage-centered hidden" id="trStageLoading">
+      <div class="tr-splash-box">
+        <svg class="tr-book-icon" viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#23085a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 14c8 0 18 3 24 9 6-6 16-9 24-9v36c-8 0-18 3-24 9-6-6-16-9-24-9V14z"/>
+          <line x1="32" y1="23" x2="32" y2="59"/>
+        </svg>
+        <div class="tr-splash-text">One moment please</div>
+      </div>
+    </div>
+
+    <!-- STAGE 2: TEST INSTRUCTIONS -->
+    <div class="tr-stage hidden" id="trStageInstructions">
+      <div class="tr-topbar-blank"></div>
+      <div class="tr-main-canvas">
+        <h2 class="tr-resource-title">Aptis General Speaking Test Instructions</h2>
+        <div class="tr-bold-label">Speaking</div>
+        <div class="tr-inst-body">
+          <p>You will answer some questions about yourself and then do three short speaking tasks.</p>
+          <p>Listen to the instructions and speak clearly into your microphone when you hear the signal.</p>
+          <p>Each part of the test will appear automatically.</p>
+          <p>The test will take about 12 minutes.</p>
+          <p class="tr-inst-gap">When you click on the 'Next' button, the test will begin.</p>
+        </div>
+      </div>
+      <!-- Floating Footer -->
+      <footer class="tr-footer">
+        <div class="tr-footer-left">
+          <button class="tr-icon-btn" data-tr-util="list" title="Question List" aria-label="Question List">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg>
+          </button>
+          <button class="tr-icon-btn" data-tr-util="info" title="Exam Information" aria-label="Exam Information">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+          </button>
+          <button class="tr-icon-btn" data-tr-util="a11y" title="Accessibility Settings" aria-label="Accessibility Settings">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg>
+          </button>
+        </div>
+        <div class="tr-footer-right">
+          <button class="tr-icon-btn" data-tr-util="exit" title="Exit Exam" aria-label="Exit Exam">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          </button>
+          <button class="tr-btn-primary tr-btn-next" id="trInstNextBtn">
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.01 11H4v2h12.01v3L20 12l-3.99-4z"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- STAGE 3: PART PROMPT INTRO SCREEN (PARTS 1, 2, 3) -->
+    <div class="tr-stage hidden" id="trStagePrompt">
+      <div class="tr-topbar-blank"></div>
+      <div class="tr-main-canvas">
+        <h2 class="tr-resource-title">Prompt</h2>
+        <div class="tr-prompt-body">
+          <p><strong id="trPromptPartHeading">Part One</strong> - <span id="trPromptPartBody"></span></p>
+          <p class="tr-prompt-signal" id="trPromptSignal">Begin speaking when you hear this sound.</p>
+          <div class="tr-prompt-audio-status" id="trPromptAudioStatus">🔊 Playing instructions...</div>
+        </div>
+      </div>
+      <footer class="tr-footer">
+        <div class="tr-footer-left">
+          <button class="tr-icon-btn" data-tr-util="list" title="Question List"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg></button>
+          <button class="tr-icon-btn" data-tr-util="info" title="Exam Info"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
+          <button class="tr-icon-btn" data-tr-util="a11y" title="Accessibility"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg></button>
+        </div>
+        <div class="tr-footer-right">
+          <button class="tr-btn-outline-sm hidden" id="trPromptSkipBtn" type="button">Skip Intro →</button>
+          <button class="tr-icon-btn" data-tr-util="exit" title="Exit Exam"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- STAGE 4: ACTIVE SPEAKING QUESTION ROOM (2-COLUMN TESTREACH LAYOUT) -->
+    <div class="tr-stage tr-exam-room hidden" id="trStageQuestion">
+      <!-- Left Content Canvas -->
+      <div class="tr-room-left">
+        <div class="tr-room-content">
+          <h2 class="tr-section-name">Speaking</h2>
+          <h2 class="tr-question-title" id="trQuestionTitle">Part 1 of 3</h2>
+
+          <!-- Part 4 Top Instructions -->
+          <div class="tr-part4-intro hidden" id="trPart4Intro">
+            <p><strong>Part Four</strong> - In this part, I'm going to show you three questions on a topic. You will have one minute to think about your answers before you start speaking. You will have two minutes to answer all three questions.</p>
+            <p>Begin speaking when you hear this sound.</p>
+          </div>
+
+          <!-- Part 2 (1 picture) or Part 3 (2 pictures) -->
+          <div class="tr-image-wrap hidden" id="trImageWrap">
+            <img id="trQuestionImg" src="" alt="Exam prompt photograph" />
+          </div>
+
+          <!-- Question Text(s) -->
+          <div class="tr-question-text" id="trQuestionText"></div>
+
+          <!-- Part 4 Prep Bold Notice + Optional Scratchpad -->
+          <div class="tr-part4-notes hidden" id="trPart4NotesWrap">
+            <p class="tr-part4-bold-note">You now have one minute to think about your answers. You can make notes if you wish.</p>
+            <textarea id="trPart4Scratchpad" class="tr-scratchpad" rows="4" placeholder="Ghi nhanh 5 từ khóa chuẩn bị (When / Where / Who / What happened / Feeling / Q3)..."></textarea>
+          </div>
+        </div>
+
+        <!-- Subtle bottom-left Escape control so learner is never trapped -->
+        <button class="tr-subtle-exit-btn" data-tr-util="exit" title="Thoát phòng thi (Esc)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          <span>Thoát</span>
+        </button>
+      </div>
+
+      <!-- Right Floating Sidebar Card (Exact 300px TestReach Card) -->
+      <aside class="tr-sidebar" role="complementary" aria-label="Recording status">
+        <h3 class="tr-sidebar-title" id="trSidebarTitle">Instructions...</h3>
+
+        <div class="tr-sidebar-center">
+          <!-- Circle: Instructions Speaker Icon OR Recording Countdown -->
+          <div class="tr-circle" id="trCircle">
+            <!-- Speaker Icon (State A: Instructions...) -->
+            <div class="tr-speaker-icon" id="trSpeakerIcon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+                <g transform="rotate(-38 32 32)">
+                  <path d="M16 26h10l12-10v32L26 38H16a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z" fill="#23085a"/>
+                  <path d="M26 24v16" stroke="#ffffff" stroke-width="2.5"/>
+                  <line x1="45" y1="24" x2="52" y2="20" stroke="#23085a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="46" y1="32" x2="55" y2="32" stroke="#23085a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="45" y1="40" x2="52" y2="44" stroke="#23085a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <!-- Countdown Numeral (State B: Recording...) -->
+            <div class="tr-timer-text hidden" id="trTimerText">30s</div>
+          </div>
+
+          <!-- Optional Part 4 Prep Countdown Label (Flexible / Helper info) -->
+          <div class="tr-prep-subinfo hidden" id="trPrepSubInfo">
+            <span id="trPrepSubCountdown">Preparation: 0:60</span>
+            <button class="tr-btn-outline-sm hidden" id="trSkipPrepNowBtn" type="button">Start Speaking Now</button>
+          </div>
+
+          <!-- Real-Time Audio Waveform Visualizer (State B: Recording...) -->
+          <div class="tr-wave-wrap hidden" id="trWaveWrap">
+            <canvas id="trWaveCanvas" width="277" height="80"></canvas>
+            <div class="tr-audio-warning hidden" id="trAudioWarning">Audio input too low</div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Footer inside Sidebar -->
+        <div class="tr-recorder-footer">
+          <button class="tr-btn-primary tr-btn-finish hidden" id="trFinishRecBtn" type="button">Finish Recording</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- STAGE 5: SUBMIT TEST? MODAL -->
+    <div class="tr-modal-backdrop hidden" id="trModalSubmit">
+      <div class="tr-modal-dialog">
+        <h3 class="tr-modal-title">Submit Test?</h3>
+        <p class="tr-modal-body">Once you submit your test you will no longer have access to the questions.</p>
+        <div class="tr-modal-actions">
+          <button class="tr-btn-primary" id="trConfirmSubmitBtn" type="button">Submit test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 6: EXAM SUBMITTED SCREEN -->
+    <div class="tr-stage tr-stage-centered hidden" id="trStageSubmitted">
+      <div class="tr-submitted-box">
+        <svg class="tr-thumbs-up" viewBox="0 0 64 64" width="68" height="68" fill="#23085a" aria-hidden="true">
+          <rect x="8" y="28" width="10" height="28" rx="2"/>
+          <path d="M22 28l8-17c1.4-2.8 5.2-3 6.8-.4.9 1.4 1 3.2.4 4.8L34 25h17c3.3 0 5.8 3 5.2 6.3l-3.2 18c-.5 2.8-3 4.7-5.8 4.7H24a2 2 0 0 1-2-2V28z"/>
+        </svg>
+        <h2 class="tr-submitted-title">Exam Submitted</h2>
+        <p class="tr-submitted-sub" id="trSubmittedSub">Thank you for submitting 'Speaking Practice Test — Đề 1'</p>
+        <div class="tr-submitted-actions">
+          <button class="tr-btn-primary" id="trRetakeTestBtn" type="button">Retake test →</button>
+          <button class="tr-btn-outline-lg" id="trGoReviewAfterSubmitBtn" type="button">📊 Xem lại bản thu &amp; Chấm điểm (B2)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTREACH UTILITY POPOVER / DIALOG (List / Info / Accessibility / Exit) -->
+    <div class="tr-modal-backdrop hidden" id="trUtilModal">
+      <div class="tr-modal-dialog">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 class="tr-modal-title" id="trUtilTitle" style="margin:0">Info</h3>
+          <button class="tr-btn-outline-sm" id="trUtilCloseBtn" type="button">✕</button>
+        </div>
+        <div id="trUtilBody" class="tr-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="appToast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

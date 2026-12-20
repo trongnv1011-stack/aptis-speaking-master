@@ -1,0 +1,18 @@
+{
+  "name": "APTIS Speaking B2 Master — Luyện Nói & Phòng Thi TestReach",
+  "short_name": "APTIS Speaking",
+  "description": "Web App PWA luyện APTIS Speaking theo lộ trình 4 Bước, 10 Bộ đề dự đoán có ảnh & thu âm, Sổ Từ Vựng và Phòng thi thật chuẩn British Council TestReach.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

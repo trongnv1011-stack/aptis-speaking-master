@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <!-- ====================================================================== -->
@@ -48,6 +48,12 @@
     </header>
 
     <main class="container">
+      <!-- Mobile In-App Browser Warning (Zalo / Facebook / Messenger) -->
+      <div class="soft-tip-banner hidden" id="inAppBrowserBanner" style="background:#fef2f2;border-color:#fecaca;color:#991b1b">
+        <span>📱 <strong>Lưu ý trình duyệt điện thoại:</strong> Bạn đang mở bằng trình duyệt tích hợp (Zalo/Messenger/Facebook) nên tính năng <strong>đọc tiếng Anh (🔊)</strong> và ghi âm có thể bị chặn. Hãy bấm dấu <strong>⋮</strong> (hoặc biểu tượng trình duyệt) → chọn <strong>"Mở bằng Chrome / Safari"</strong>!</span>
+        <button class="btn-mini" id="dismissInAppBannerBtn">Đóng</button>
+      </div>
+
       <!-- ==================== TAB 1: OVERVIEW & 4 TEMPLATES ==================== -->
       <section class="tab-panel active" id="tab-overview">
         <div class="hero-grid">
@@ -974,10 +980,16 @@
     </div>
   </div>
 
+  <!-- Floating TTS Active Pill (Visible while reading aloud on mobile/desktop) -->
+  <div class="tts-status-pill hidden" id="ttsStatusPill" role="status" aria-live="polite">
+    <span id="ttsStatusText">🔊 Đang đọc...</span>
+    <button class="btn-mini" id="ttsPillStopBtn" type="button">⏹️ Dừng</button>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast hidden" id="appToast" role="status" aria-live="polite"></div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

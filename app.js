@@ -277,7 +277,62 @@
     objectUrlsToRevoke = [];
   }
 
-  // ==================== AUDIO: BEEP, TTS (en-GB), MIC GATE ====================
+  // ==================== AUDIO: BEEP, MOBILE-SAFE TTS, MIC GATE ====================
+  const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  const isInAppBrowser = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line|TikTok|BytedanceWebview/i.test(navigator.userAgent || "");
+
+  let _ttsVoices = [];
+  let _ttsQueue = [];
+  let _ttsActive = false;
+  let _ttsKeepAlive = null;
+  let _ttsKeepAliveTimer = null;
+  let _ttsGuardTimer = null;
+  let _ttsStartDelayTimer = null;
+  let _ttsRunId = 0;
+  let _ttsUnlocked = false;
+  let _ttsOnDone = null;
+  let _ttsRate = 0.96;
+
+  function loadTTSVoices() {
+    if (!("speechSynthesis" in window)) return [];
+    try {
+      const v = window.speechSynthesis.getVoices() || [];
+      if (v.length) _ttsVoices = v;
+    } catch {}
+    return _ttsVoices;
+  }
+
+  function unlockMobileTTS() {
+    // Synchronously unlock Web Audio + SpeechSynthesis inside a user gesture for iOS Safari / Android Chrome
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        if (!beepAudioCtx) beepAudioCtx = new Ctx();
+        if (beepAudioCtx.state === "suspended") beepAudioCtx.resume();
+      }
+    } catch {}
+    if (_ttsUnlocked || !("speechSynthesis" in window)) return;
+    _ttsUnlocked = true;
+    loadTTSVoices();
+    try {
+      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        const primer = new SpeechSynthesisUtterance(" ");
+        primer.volume = 0;
+        primer.rate = 10;
+        primer.lang = "en-US";
+        window.speechSynthesis.speak(primer);
+      }
+    } catch {}
+  }
+
+  function setTtsPillVisible(visible, text = "🔊 Đang đọc tiếng Anh...") {
+    const pill = document.getElementById("ttsStatusPill");
+    const lbl = document.getElementById("ttsStatusText");
+    if (!pill) return;
+    if (lbl && text) lbl.textContent = text;
+    pill.classList.toggle("hidden", !visible);
+  }
+
   function playBeep(freq = 880, duration = 0.26) {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -297,49 +352,249 @@
   }
 
   function pickBritishVoice() {
-    if (!("speechSynthesis" in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
+    const voices = loadTTSVoices();
+    if (!voices.length) return null;
+    const isLocal = (v) => v.localService !== false;
     return (
-      voices.find((v) => /en[-_]GB/i.test(v.lang) && /Google|Natural|Daniel|Serena|Libby|Sonia|Ryan/i.test(v.name)) ||
-      voices.find((v) => /en[-_]GB/i.test(v.lang)) ||
+      voices.find((v) => isLocal(v) && /^en[-_]GB/i.test(v.lang) && /Google|Natural|Daniel|Serena|Martha|Kate|Libby|Sonia|Ryan|UK/i.test(v.name)) ||
+      voices.find((v) => isLocal(v) && /^en[-_]GB/i.test(v.lang)) ||
+      voices.find((v) => isLocal(v) && /^en[-_]US/i.test(v.lang) && /Google|Samantha|Alex|Natural|US/i.test(v.name)) ||
+      voices.find((v) => isLocal(v) && /^en[-_]US/i.test(v.lang)) ||
+      voices.find((v) => isLocal(v) && /^en/i.test(v.lang)) ||
+      voices.find((v) => /^en[-_]GB/i.test(v.lang)) ||
+      voices.find((v) => /^en[-_]US/i.test(v.lang)) ||
       voices.find((v) => /^en/i.test(v.lang)) ||
       null
     );
   }
 
+  function chunkTextForMobileTTS(rawText) {
+    const cleaned = String(rawText || "")
+      .replace(/\bQ[123]:\s*/gi, "")
+      .replace(/[\r\n]+/g, ". ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned) return [];
+    const chunks = [];
+    const sentences = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+    sentences.forEach((seg) => {
+      const s = seg.trim();
+      if (!s) return;
+      if (s.length <= 155) {
+        chunks.push(s);
+        return;
+      }
+      const words = s.split(" ");
+      let cur = "";
+      words.forEach((w) => {
+        if ((cur + " " + w).trim().length > 145) {
+          if (cur) chunks.push(cur.trim());
+          cur = w;
+        } else {
+          cur = (cur + " " + w).trim();
+        }
+      });
+      if (cur) chunks.push(cur.trim());
+    });
+    return chunks;
+  }
+
   function cancelSpeech() {
+    _ttsRunId++;
+    _ttsActive = false;
+    _ttsQueue = [];
+    _ttsKeepAlive = null;
+    _ttsOnDone = null;
+    if (_ttsKeepAliveTimer) { clearInterval(_ttsKeepAliveTimer); _ttsKeepAliveTimer = null; }
+    if (_ttsGuardTimer) { clearTimeout(_ttsGuardTimer); _ttsGuardTimer = null; }
+    if (_ttsStartDelayTimer) { clearTimeout(_ttsStartDelayTimer); _ttsStartDelayTimer = null; }
+    setTtsPillVisible(false);
     if ("speechSynthesis" in window) {
-      try { window.speechSynthesis.cancel(); } catch {}
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {}
+    }
+  }
+
+  function finishTtsRun(runId) {
+    if (runId !== _ttsRunId) return;
+    const cb = _ttsOnDone;
+    _ttsActive = false;
+    _ttsQueue = [];
+    _ttsKeepAlive = null;
+    _ttsOnDone = null;
+    if (_ttsKeepAliveTimer) { clearInterval(_ttsKeepAliveTimer); _ttsKeepAliveTimer = null; }
+    if (_ttsGuardTimer) { clearTimeout(_ttsGuardTimer); _ttsGuardTimer = null; }
+    setTtsPillVisible(false);
+    if (cb) cb();
+  }
+
+  function speakNextTtsChunk(runId, fallbackPlain) {
+    if (runId !== _ttsRunId || !_ttsActive) return;
+    if (!_ttsQueue.length) {
+      finishTtsRun(runId);
+      return;
+    }
+
+    const chunk = _ttsQueue.shift();
+    const u = new SpeechSynthesisUtterance(chunk);
+    if (!fallbackPlain) {
+      const voice = pickBritishVoice();
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang;
+      } else {
+        u.lang = "en-US";
+      }
+    } else {
+      u.lang = "en-US";
+    }
+    u.rate = Math.max(0.6, Math.min(1.5, _ttsRate || 0.96));
+    u.volume = 1.0;
+
+    // Strong module-level ref prevents Android Chrome & iOS Safari GC from dropping speech mid-utterance
+    _ttsKeepAlive = u;
+
+    let chunkDone = false;
+    const clearGuard = () => {
+      if (_ttsGuardTimer) { clearTimeout(_ttsGuardTimer); _ttsGuardTimer = null; }
+    };
+
+    const advanceChunk = () => {
+      if (chunkDone || runId !== _ttsRunId || !_ttsActive) return;
+      chunkDone = true;
+      clearGuard();
+      speakNextTtsChunk(runId, fallbackPlain);
+    };
+
+    u.onstart = () => {
+      if (runId !== _ttsRunId) return;
+      if (!document.body.classList.contains("tr-exam-open")) {
+        setTtsPillVisible(true, "🔊 Đang đọc tiếng Anh...");
+      }
+    };
+
+    u.onend = advanceChunk;
+
+    u.onerror = (ev) => {
+      if (chunkDone || runId !== _ttsRunId) return;
+      const errCode = ev && ev.error ? String(ev.error) : "";
+      if (errCode === "canceled" || errCode === "interrupted") return;
+      chunkDone = true;
+      clearGuard();
+      // Auto-retry once without explicit voice (fixes Android/iOS phones missing en-GB voice pack)
+      if (!fallbackPlain) {
+        _ttsQueue.unshift(chunk);
+        setTimeout(() => speakNextTtsChunk(runId, true), 60);
+        return;
+      }
+      showToast(
+        isInAppBrowser
+          ? "⚠️ Zalo/Messenger chặn giọng đọc! Bấm ⋮ → Mở bằng Chrome / Safari."
+          : "⚠️ Không phát được giọng đọc. Hãy kiểm tra âm lượng / tắt chế độ Im lặng hoặc mở bằng Chrome / Safari!",
+        4200
+      );
+      finishTtsRun(runId);
+    };
+
+    const estMs = Math.max(5500, Math.round((countWords(chunk) / Math.max(u.rate, 0.6)) * 750) + 3200);
+    clearGuard();
+    _ttsGuardTimer = setTimeout(advanceChunk, estMs);
+
+    try {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      window.speechSynthesis.speak(u);
+    } catch {
+      clearGuard();
+      if (!fallbackPlain) {
+        _ttsQueue.unshift(chunk);
+        setTimeout(() => speakNextTtsChunk(runId, true), 60);
+      } else {
+        showToast("⚠️ Trình duyệt này chặn giọng đọc. Hãy mở bằng Chrome hoặc Safari!", 3800);
+        finishTtsRun(runId);
+      }
     }
   }
 
   function speakEnglish(text, rate = 0.96, onDone = null) {
-    if (!("speechSynthesis" in window) || !text) {
+    const chunks = chunkTextForMobileTTS(text);
+    if (!chunks.length) {
+      if (onDone) setTimeout(onDone, 200);
+      return;
+    }
+    if (!("speechSynthesis" in window)) {
+      showToast("⚠️ Trình duyệt này (như Zalo/Messenger) không hỗ trợ đọc. Bấm ⋮ → Mở bằng Chrome / Safari!", 4500);
       if (onDone) setTimeout(onDone, 300);
       return;
     }
-    cancelSpeech();
-    const u = new SpeechSynthesisUtterance(text);
-    const voice = pickBritishVoice();
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : "en-GB";
-    u.rate = rate;
-    let finished = false;
-    const finishOnce = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(guard);
-      if (onDone) onDone();
-    };
-    u.onend = finishOnce;
-    u.onerror = finishOnce;
-    const estMs = Math.max(2400, Math.round((countWords(text) / Math.max(rate, 0.6)) * 460) + 1800);
-    const guard = setTimeout(finishOnce, estMs);
-    try {
-      window.speechSynthesis.speak(u);
-    } catch {
-      finishOnce();
+
+    // Release idle mobile mic stream so iOS/Android returns from earpiece/PlayAndRecord to loudspeaker media output
+    if (isMobileDevice && !isAnyRecorderActive()) {
+      releaseMicTracksOnMobile();
     }
+
+    const wasBusy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending || _ttsActive);
+    cancelSpeech();
+
+    const runId = ++_ttsRunId;
+    _ttsActive = true;
+    _ttsQueue = chunks;
+    _ttsRate = rate || 0.96;
+    _ttsOnDone = onDone;
+    _ttsUnlocked = true;
+
+    if (!document.body.classList.contains("tr-exam-open")) {
+      setTtsPillVisible(true, "🔊 Đang chuẩn bị giọng đọc...");
+    }
+
+    // Keep Android/iOS Chrome TTS alive on longer multi-sentence passages
+    _ttsKeepAliveTimer = setInterval(() => {
+      if (_ttsActive && "speechSynthesis" in window && window.speechSynthesis.paused) {
+        try { window.speechSynthesis.resume(); } catch {}
+      }
+    }, 4000);
+
+    if (wasBusy) {
+      // Short yield after cancel() prevents Android Chrome from swallowing the next speak() call
+      _ttsStartDelayTimer = setTimeout(() => {
+        _ttsStartDelayTimer = null;
+        speakNextTtsChunk(runId, false);
+      }, 70);
+    } else {
+      // Speak synchronously inside the user tap gesture (required on iOS Safari!)
+      speakNextTtsChunk(runId, false);
+    }
+  }
+
+  function isAnyRecorderActive() {
+    return (
+      (inlineRecorder && inlineRecorder.state === "recording") ||
+      (step2RetryRecorder && step2RetryRecorder.state === "recording") ||
+      (shadowRecorder && shadowRecorder.state === "recording")
+    );
+  }
+
+  function releaseMicTracksOnMobile() {
+    if (!isMobileDevice || !persistentMicStream) return;
+    try {
+      persistentMicStream.getTracks().forEach((t) => t.stop());
+    } catch {}
+    persistentMicStream = null;
+    updateMicUI("off");
+  }
+
+  function createRecordedBlob(chunks, recorder) {
+    const mime = (recorder && recorder.mimeType) || (chunks[0] && chunks[0].type) || "audio/webm";
+    return new Blob(chunks, { type: mime });
+  }
+
+  function getAudioExt(blob) {
+    const t = (blob && blob.type) || "";
+    if (/mp4|m4a|aac/i.test(t)) return "m4a";
+    if (/ogg/i.test(t)) return "ogg";
+    return "webm";
   }
 
   async function ensureMicReady(silent = false) {
@@ -908,8 +1163,10 @@
       objectUrlsToRevoke.push(url);
       document.getElementById("inlineAudioPlayer").src = url;
       const dl = document.getElementById("inlineDownloadLink");
+      const ext = getAudioExt(blob);
       dl.href = url;
-      dl.download = `aptis_${recKey}.webm`;
+      dl.download = `aptis_${recKey}.${ext}`;
+      dl.textContent = `⬇️ Tải .${ext}`;
       aBox.classList.remove("hidden");
     } else {
       aBox.classList.add("hidden");
@@ -1033,8 +1290,9 @@
       };
       inlineRecorder.onstop = async () => {
         if (inlineChunks.length > 0) {
-          const blob = new Blob(inlineChunks, { type: "audio/webm" });
+          const blob = createRecordedBlob(inlineChunks, inlineRecorder);
           await RecDB.save(recKey, blob);
+          releaseMicTracksOnMobile();
           if (tIdxSnap === activeTestIdx && pSnap === activePart && qSnap === activeInlineQ && activeStep === 1) {
             renderStep1InlinePrompt();
           }
@@ -1176,7 +1434,7 @@
               ? `<div style="margin-bottom:10px">
                   <audio controls src="${audioUrl}" style="width:100%;height:36px"></audio>
                   <div style="display:flex;justify-content:flex-end;margin-top:4px">
-                    <a class="btn-mini" href="${audioUrl}" download="aptis_${recKey}.webm">⬇️ Tải bản thu .webm</a>
+                    <a class="btn-mini" href="${audioUrl}" download="aptis_${recKey}.${getAudioExt(blob)}">⬇️ Tải bản thu .${getAudioExt(blob)}</a>
                   </div>
                 </div>`
               : `<div class="muted" style="font-size:12.5px;margin-bottom:8px">🔇 Chưa có file ghi âm cho câu này. Bấm nút Thu âm lại bên dưới hoặc vào Phòng thi TestReach!</div>`
@@ -1280,9 +1538,10 @@
       };
       step2RetryRecorder.onstop = async () => {
         if (chunks.length > 0) {
-          const blob = new Blob(chunks, { type: "audio/webm" });
+          const blob = createRecordedBlob(chunks, step2RetryRecorder);
           await RecDB.save(recKey, blob);
         }
+        releaseMicTracksOnMobile();
         const a = getAttempt(getPartKey(tSnap, pSnap));
         a.step1Done = true;
         a.step2Score = computePartAggregateScore(tSnap, pSnap);
@@ -1635,11 +1894,12 @@
       shadowRecorder.onstop = () => {
         if (shadowAudioChunks.length > 0) {
           if (shadowRecUrl) URL.revokeObjectURL(shadowRecUrl);
-          shadowRecUrl = URL.createObjectURL(new Blob(shadowAudioChunks, { type: "audio/webm" }));
+          shadowRecUrl = URL.createObjectURL(createRecordedBlob(shadowAudioChunks, shadowRecorder));
           audioEl.src = shadowRecUrl;
           audioEl.classList.remove("hidden");
           status.textContent = "✅ Đã thu xong! Bấm phát để so sánh giọng của bạn với mẫu.";
         }
+        releaseMicTracksOnMobile();
         if (persistentMicStream && persistentMicStream.active) updateMicUI("ready");
       };
       shadowRecorder.start();
@@ -2295,8 +2555,12 @@
     }
 
     async function startAssessment() {
+      // Synchronously unlock mobile TTS & WebAudio inside user gesture before any await/setTimeout
+      unlockMobileTTS();
       // Request mic permission cleanly on user click before exam starts
       await ensureMicReady(true);
+      // On mobile, release idle mic tracks during Instructions/Prompt so iOS/Android speaks via full loudspeaker
+      releaseMicTracksOnMobile();
       session.queue = buildQueue(session.scope);
       session.queueIdx = 0;
 
@@ -2307,6 +2571,7 @@
     }
 
     function proceedFromInstructions() {
+      unlockMobileTTS();
       showSplashThen(360, () => {
         runCurrentQueueItem();
       });
@@ -2457,10 +2722,15 @@
       }, 1000);
     }
 
-    function beginQuestionRecording(item, token) {
+    async function beginQuestionRecording(item, token) {
       if (token !== trRunToken || !session.active) return;
       if (trPrepTimer) { clearInterval(trPrepTimer); trPrepTimer = null; }
       cancelSpeech();
+
+      if (!persistentMicStream || !persistentMicStream.active) {
+        await ensureMicReady(true);
+        if (token !== trRunToken || !session.active) return;
+      }
 
       session.phase = "q_recording";
       trTotalSec = item.speakSec;
@@ -2504,9 +2774,10 @@
           };
           trRecorder.onstop = async () => {
             if (trChunks.length > 0) {
-              const blob = new Blob(trChunks, { type: "audio/webm" });
+              const blob = createRecordedBlob(trChunks, trRecorder);
               await RecDB.save(recKey, blob);
             }
+            releaseMicTracksOnMobile();
           };
           trRecorder.start();
         } catch (e) {
@@ -3447,9 +3718,29 @@
 
   // ==================== INIT ====================
   if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = () => {};
-    window.speechSynthesis.getVoices();
+    loadTTSVoices();
+    window.speechSynthesis.onvoiceschanged = loadTTSVoices;
   }
+  if (isInAppBrowser || !("speechSynthesis" in window)) {
+    const inAppBanner = document.getElementById("inAppBrowserBanner");
+    if (inAppBanner) inAppBanner.classList.remove("hidden");
+  }
+  const dismissInAppBtn = document.getElementById("dismissInAppBannerBtn");
+  if (dismissInAppBtn) {
+    dismissInAppBtn.addEventListener("click", () => {
+      document.getElementById("inAppBrowserBanner").classList.add("hidden");
+    });
+  }
+  const ttsPillStopBtn = document.getElementById("ttsPillStopBtn");
+  if (ttsPillStopBtn) {
+    ttsPillStopBtn.addEventListener("click", () => {
+      stopShadowing();
+      cancelSpeech();
+    });
+  }
+  // Pre-warm voices on first tap without interfering with direct speak() clicks
+  document.addEventListener("pointerdown", () => { loadTTSVoices(); }, { once: true, passive: true });
+
   renderOverview();
   bindEvents();
 })();

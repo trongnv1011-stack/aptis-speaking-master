@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- ====================================================================== -->
@@ -49,8 +49,8 @@
 
     <main class="container">
       <!-- Mobile In-App Browser Warning (Zalo / Facebook / Messenger) -->
-      <div class="soft-tip-banner hidden" id="inAppBrowserBanner" style="background:#fef2f2;border-color:#fecaca;color:#991b1b">
-        <span>📱 <strong>Lưu ý trình duyệt điện thoại:</strong> Bạn đang mở bằng trình duyệt tích hợp (Zalo/Messenger/Facebook) nên tính năng <strong>đọc tiếng Anh (🔊)</strong> và ghi âm có thể bị chặn. Hãy bấm dấu <strong>⋮</strong> (hoặc biểu tượng trình duyệt) → chọn <strong>"Mở bằng Chrome / Safari"</strong>!</span>
+      <div class="soft-tip-banner hidden" id="inAppBrowserBanner" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+        <span>📱 <strong>Lưu ý trình duyệt:</strong> Nghe đọc giọng Anh-Anh (🔊) vẫn chạy bình thường ở đây, nhưng để <strong>thu âm Micro &amp; chấm điểm STT</strong> mượt nhất bạn nên bấm <strong>⋮</strong> → chọn <strong>"Mở bằng Chrome / Safari"</strong>!</span>
         <button class="btn-mini" id="dismissInAppBannerBtn">Đóng</button>
       </div>
 
@@ -986,10 +986,14 @@
     <button class="btn-mini" id="ttsPillStopBtn" type="button">⏹️ Dừng</button>
   </div>
 
+  <!-- Hidden HTML5 Audio Player for 100% Mobile-Safe Pre-Generated British Neural MP3s -->
+  <audio id="ttsAudioPlayer" playsinline preload="auto" style="display:none"></audio>
+
   <!-- Toast Notification -->
   <div class="toast hidden" id="appToast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="audio-map.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
